@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YourRhythm – Convert your video to MP3 or MP4</title>
+<meta name="description" content="Convert your own videos to MP3 with a cover image, or to MP4. Free, and your file stays on your device.">
+<link rel="canonical" href="https://yourrhythm.in/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="YourRhythm – Your videos, in your rhythm.">
+<meta property="og:description" content="Convert your own videos to MP3 with a cover image, or to MP4.">
+<meta property="og:url" content="https://yourrhythm.in/">
+<meta name="theme-color" content="#14182f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 54'%3E%3Cpath d='M9 4 46 22q7 5 0 10L9 50q-7 2-7-6V10q0-8 7-6Z' fill='%238b5cf6'/%3E%3Cpath d='m17 19 14 8-14 8Z' fill='%2314182f'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#faf9ff;--blob:#ece9fc;--card:#fff;--panel:#f1eefd;--line:#dfdbf7;--ink:#14182f;--soft:#5b5880;--brand:#5730dc;--brand2:#8a63f5;--pill:#3c2a86;--shadow:0 8px 24px rgba(87,48,220,.09)}
+[data-theme=dark]{--bg:#0f1226;--blob:#1b1d3d;--card:#191d38;--panel:#1c1f40;--line:#33375f;--ink:#f3f1ff;--soft:#b3b0d6;--brand:#6a44ee;--brand2:#a78bfa;--pill:#d8d0ff;--shadow:0 8px 24px rgba(0,0,0,.3)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Figtree,"Segoe UI",system-ui,sans-serif;overflow-x:hidden}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+button:disabled{cursor:not-allowed;opacity:.55}
+:focus-visible{outline:3px solid var(--brand2);outline-offset:3px}
+svg{display:block;flex:none}
+header{background:#14182f;color:#fff;position:relative;z-index:5}
+.bar{max-width:1024px;height:96px;margin:auto;padding:0 48px;display:flex;align-items:center}
+.logo{display:flex;align-items:center;gap:22px;font-size:36px;font-weight:700;letter-spacing:-.5px;margin-right:auto;color:#fff;text-decoration:none}
+.logo b{color:#9a70fb;font-weight:600}
+.icon{width:52px;height:52px;display:grid;place-items:center;margin-left:40px;color:#fff}
+.icon:last-of-type{margin-right:-8px}
+nav{position:absolute;right:max(24px,calc(50% - 488px));top:88px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;box-shadow:0 16px 40px rgba(20,24,47,.25);padding:8px;display:grid;min-width:210px}
+nav button{text-align:left;padding:13px 18px;border-radius:12px;font-size:18px}
+nav button:hover{background:var(--panel)}
+main{max-width:1024px;margin:auto;padding:46px 33px 60px;position:relative}
+.blob{position:absolute;z-index:-1;fill:var(--blob)}
+.b1{right:0;top:96px;width:176px}.b2{left:0;top:285px;width:93px}
+h1{margin:0;text-align:center;font-size:88px;line-height:81px;letter-spacing:-2.5px;font-weight:700}
+h1 .grad{background:linear-gradient(90deg,var(--brand2),var(--brand) 45%);-webkit-background-clip:text;background-clip:text;color:transparent;display:inline-block;padding-bottom:14px;margin-bottom:-14px}
+h1 .u{position:relative}
+.swoosh{position:absolute;left:0;top:102px;width:100%;height:22px;overflow:visible}
+.sub{text-align:center;font-size:30px;color:var(--soft);margin:38px 0 32px;line-height:1.3}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:28px;box-shadow:var(--shadow)}
+.drop{height:100px;display:flex;align-items:center;padding:0 11px 0 0}
+.drop.over{border-color:var(--brand);background:var(--panel)}
+.pick{flex:1;min-width:0;height:100%;display:flex;align-items:center;gap:35px;padding-left:32px;font-size:29px;color:var(--soft);text-align:left}
+.pick span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.main{background:var(--brand);color:#fff;border-radius:20px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:18px;box-shadow:0 6px 16px rgba(87,48,220,.22)}
+.main:not(:disabled):hover{filter:brightness(1.1)}
+.go{width:226px;height:76px;font-size:26px}
+.preview{margin-top:33px;min-height:206px;padding:20px 22px;display:flex;align-items:center;gap:42px}
+.thumb{border-radius:16px;overflow:hidden;background:#241f35;flex:none}
+.thumb svg,.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.t1{width:304px;height:165px}.t2{width:160px;height:120px;border-radius:14px}
+.info{min-width:0;flex:1}
+.name{font-size:37px;font-weight:600;letter-spacing:-.5px;margin:0 0 10px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.meta{font-size:25px;color:var(--soft);margin:0}
+.details{margin-top:20px;padding:22px 30px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.details label{font-size:18px;font-weight:600;display:grid;gap:7px}
+.details input{width:100%;height:52px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);padding:0 16px;font-size:20px;font-weight:400}
+.covers{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:12px;font-size:18px}
+.covers button{border:1.5px solid var(--line);border-radius:14px;padding:12px 18px;font-weight:600;color:var(--pill)}
+.covers input{flex:1;min-width:150px;height:30px;padding:0;accent-color:var(--brand)}
+.tabs{display:flex;justify-content:center;gap:18px;margin:39px 0 26px}
+.tab{width:361px;height:79px;border-radius:26px;background:var(--card);border:1.5px solid var(--line);font-size:30px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:23px;position:relative}
+.tab .tick{position:absolute;right:24px}
+.tick{display:none}
+[aria-checked=true]>.tick{display:block}
+.tab[aria-checked=true]{width:386px;background:var(--brand);border-color:var(--brand);color:#fff}
+.quality{background:var(--panel);border:1.5px solid var(--line);border-radius:24px;padding:22px 24px 21px 31px}
+.qhead{display:flex;justify-content:space-between;align-items:center;font-size:26px;font-weight:600;margin:0 8px 14px 3px;color:var(--ink)}
+.qhead svg{color:var(--brand2)}
+.pills{display:flex;gap:15px}
+.pill{flex:1;height:70px;border-radius:24px;background:var(--card);border:1.5px solid var(--line);font-size:26px;font-weight:500;color:var(--pill);display:flex;align-items:center;justify-content:center;gap:18px;white-space:nowrap}
+.pill[aria-checked=true]{flex:1.1;background:var(--brand);border-color:var(--brand);color:#fff}
+.result{margin-top:30px;min-height:164px;padding:21px 24px 21px 30px;display:flex;align-items:center;gap:38px;border-color:#bdb3f0}
+.result .name{font-size:32px;margin-bottom:8px}.result .meta{font-size:24px}
+.dl{width:277px;height:81px;font-size:24px;text-decoration:none;flex:none}
+.dl[aria-disabled=true]{pointer-events:none}
+.status{margin:20px 4px 0;font-size:20px;color:var(--soft)}
+.status.err{color:#c2254b}[data-theme=dark] .status.err{color:#ff9bb0}
+.prog{display:flex;align-items:center;gap:18px;margin-top:12px}
+.prog progress{flex:1;height:14px;accent-color:var(--brand)}
+.prog button{font-weight:600;color:var(--pill);font-size:19px;padding:8px 12px}
+.feats{display:grid;grid-template-columns:repeat(4,1fr);margin:51px 0 0;padding:0;list-style:none}
+.feats li{min-height:96px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;font-size:25px;line-height:26px;color:var(--soft);border-left:1.5px solid var(--line);padding:0 20px}
+.feats li:first-child{border:0}.feats svg{color:var(--brand)}
+[data-theme=dark] .feats svg{color:var(--brand2)}
+.tag{display:flex;align-items:center;gap:30px;margin:48px 15px 0;font-size:20px;letter-spacing:3px;color:var(--soft);text-align:center}
+.tag:before,.tag:after{content:"";flex:1;height:1.5px;background:var(--line)}
+dialog{max-width:620px;width:calc(100% - 32px);border:1px solid var(--line);border-radius:24px;background:var(--card);color:var(--ink);padding:30px;font-size:18px;line-height:1.55}
+dialog::backdrop{background:rgba(15,18,38,.6)}
+dialog h2{margin:0 0 10px;font-size:28px}dialog .main{padding:12px 26px;margin-top:20px}
+dialog a{color:var(--brand2)}
+@media(max-width:800px){
+.bar{height:64px;padding:0 18px}.logo{font-size:24px;gap:11px}.logo svg{width:32px;height:34px}.icon{width:44px;height:44px;margin-left:8px}.icon svg{transform:scale(.76)}nav{top:58px;right:12px}
+main{padding:32px 16px 40px}.b1{top:64px;width:96px}.b2{top:220px;width:48px}
+h1{font-size:clamp(38px,11.6vw,72px);line-height:1.02;letter-spacing:-1.2px}.swoosh{top:1.15em;height:.2em}
+.sub{font-size:18px;margin:24px auto 22px;max-width:420px}
+.card{border-radius:20px}.drop{height:68px;padding-right:7px}.pick{font-size:16px;gap:10px;padding:0 8px 0 14px}.pick svg{width:26px}
+.go{width:128px;height:52px;font-size:17px;gap:8px;border-radius:15px}.go svg{width:22px}
+.preview{margin-top:18px;min-height:0;padding:13px;gap:16px}.t1{width:42%;height:auto;aspect-ratio:304/165;border-radius:12px}
+.name{font-size:20px;margin-bottom:5px}.meta{font-size:15px}
+.details{grid-template-columns:1fr;padding:18px}.details input{font-size:17px}
+.tabs{gap:10px;margin:20px 0 16px}.tab,.tab[aria-checked=true]{width:auto;flex:1;height:56px;font-size:19px;gap:10px;border-radius:18px}.tab svg{height:26px;width:auto}.tab .tick{right:12px;height:22px}
+.quality{padding:16px;border-radius:20px}.qhead{font-size:18px}.pills{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pill{height:50px;font-size:17px;border-radius:16px;gap:8px}.pill svg{width:21px}
+.result{margin-top:18px;min-height:0;padding:14px;gap:14px;flex-wrap:wrap}.t2{width:84px;height:64px;border-radius:10px}.result .name{font-size:19px;margin-bottom:3px}.result .meta{font-size:15px}.dl{width:100%;height:54px;font-size:18px;border-radius:15px}
+.status{font-size:16px}
+.feats{margin-top:30px}.feats li{font-size:13px;line-height:16px;padding:0 5px;min-height:70px}.feats svg{height:30px;width:auto}
+.tag{font-size:10.5px;letter-spacing:1.5px;gap:12px;margin:26px 0 0}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="tick" viewBox="0 0 36 36"><circle cx="18" cy="18" r="17.5" fill="#fff"/><path d="m11 18.5 5 5 9.500-10" fill="none" stroke="#5730dc" stroke-width="3.600" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="sunset" viewBox="0 0 304 165" preserveAspectRatio="xMidYMid slice">
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#747086"/><stop offset=".4" stop-color="#bd8674"/><stop offset=".72" stop-color="#f3a65c"/></linearGradient><radialGradient id="sun" cx=".22" cy=".65" r=".5"><stop stop-color="#ffc56b"/><stop offset="1" stop-color="#ffc56b" stop-opacity="0"/></radialGradient></defs>
+<path fill="url(#sky)" d="M0 0h304v165H0z"/><path fill="url(#sun)" d="M0 0h304v165H0z"/>
+<path d="M0 42q80-20 150-6t154-12v9q-80 22-154 13T0 54ZM90 78q90-17 214-8v5q-120-5-214 3Z" fill="#8d6b78" opacity=".35"/>
+<path d="M0 121q45-5 85-1t90-3 129 3v45H0Z" fill="#6b5566"/><path d="M0 129h304v36H0z" fill="#54455a"/>
+<path d="M18 165q12-17 38-21 14-11 36-9 30-4 47 9 30 4 45 21Z" fill="#17131c"/>
+<path d="M75 63q0-12 11-12t11 11q0 11-7 14 10 5 13 17 11-5 20 4 3 4 0 8l9 26q4 4-2 5h-12l-10-25-12 22q-3 5-12 4l-18-1q-9-2-9-14 0-38 18-46-1-5 0-13Z" fill="#17131c"/></symbol>
+</svg>
+
+<header><div class="bar">
+<a class="logo" href="#"><svg width="52" height="54" viewBox="0 0 52 54" aria-hidden="true"><defs><linearGradient id="lg" x2="1" y2="1"><stop stop-color="#a27bff"/><stop offset="1" stop-color="#7444ef"/></linearGradient></defs><path d="M9 3 46 21q7 6 0 12L9 51q-8 2-8-7V10q0-9 8-7Z" fill="url(#lg)"/><path d="m16 19 14 8-14 8Z" fill="#14182f"/></svg><span>Your<b>Rhythm</b></span></a>
+<button class="icon" id="theme" aria-label="Switch dark mode"><svg width="36" height="36" viewBox="0 0 24 24" fill="currentColor"><path d="M12.500 1.500A10.800 10.800 0 1 0 22.600 15 9 9 0 0 1 12.500 1.500Z"/></svg></button>
+<button class="icon" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="menu"><svg width="36" height="30" viewBox="0 0 36 30" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M2 3h32M2 15h32M2 27h32"/></svg></button>
+</div>
+<nav id="menu" hidden><button data-dialog="how">How it works</button><button data-dialog="privacy">Privacy</button><button data-dialog="terms">Terms</button></nav>
+</header>
+<svg class="blob b1" viewBox="0 0 176 166" aria-hidden="true"><path d="M85 0h91v166q-36-44-86-39-52 18-76 5Q-10 112 7 75 25 32 85 0Z"/></svg>
+<svg class="blob b2" viewBox="0 0 93 198" aria-hidden="true"><path d="M0 0q60-2 83 38 22 45-2 92-8 60-81 68Z"/></svg>
+
+<main>
+<h1>Your videos,<br><span class="grad">in <span class="u">your<svg class="swoosh" viewBox="0 0 180 22" preserveAspectRatio="none" aria-hidden="true"><path d="M2 19Q85-3 179 5" fill="none" stroke="#5730dc" stroke-width="4.500" stroke-linecap="round"/></svg></span> rhythm.</span></h1>
+<p class="sub">Upload your video and convert it to MP3 or MP4.</p>
+
+<div class="card drop" id="drop">
+<button class="pick" id="pick"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4"/></svg><span id="pickText">Choose your video</span></button>
+<button class="main go" id="go"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 18.500 11-11 2.500 2.500-11 11ZM11.500 10l2.500 2.500M5 4v4M3 6h4M11 2v3M9.500 3.500h3M19 3v4M17 5h4M20 13v4M18 15h4"/></svg>Generate</button>
+</div>
+<input type="file" id="file" accept="video/*,audio/*,.mkv" hidden>
+<input type="file" id="coverFile" accept="image/*" hidden>
+
+<div id="work" aria-live="polite"><p class="status" id="status" hidden></p></div>
+<div class="prog" id="prog" hidden><progress id="bar" max="100" value="0" aria-label="Conversion progress"></progress><button id="cancel">Cancel</button></div>
+
+<section class="card preview" aria-label="Your video"><div class="thumb t1" data-thumb><svg><use href="#sunset"/></svg></div><div class="info"><p class="name" data-name>Better Together</p><p class="meta" id="srcMeta">Sample • 3:24</p></div></section>
+
+<section class="card details" id="details" hidden>
+<label>Title<input id="title" maxlength="150"></label><label>Artist<input id="artist" maxlength="150" placeholder="Optional"></label>
+<div class="covers"><button id="coverBtn">Upload cover image</button><span id="frameBox">or pick a frame</span><input type="range" id="frame" min="0" max="100" value="10" aria-label="Pick a video frame for the cover"></div>
+</section>
+
+<div class="tabs" role="radiogroup" aria-label="Format">
+<button class="tab" role="radio" aria-checked="true" data-format="mp3"><svg width="42" height="42" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 4.500Q8 3 9.500 2.700l11-2Q22.500.400 22.500 2.300V17a4 3.600 0 1 1-3-3.400V7.500L11 9v11a4 3.600 0 1 1-3-3.400Z"/></svg>MP3<svg class="tick" width="36" height="36"><use href="#tick"/></svg></button>
+<button class="tab" role="radio" aria-checked="false" data-format="mp4"><svg width="46" height="32" viewBox="0 0 46 32" fill="currentColor" aria-hidden="true"><rect width="31" height="32" rx="7"/><path d="m33 12 9-7q4-2 4 2v18q0 4-4 2l-9-7Z"/></svg>MP4<svg class="tick" width="36" height="36"><use href="#tick"/></svg></button>
+</div>
+
+<section class="quality"><div class="qhead"><span id="qTitle">Audio Quality</span><svg width="40" height="28" viewBox="0 0 40 28" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" aria-hidden="true"><path d="M2 11v6M11 5v18M20 9v10M29 2v24M38 8v12"/></svg></div><div class="pills" id="pills" role="radiogroup" aria-labelledby="qTitle"></div></section>
+
+<section class="card result" aria-label="Download"><div class="thumb t2" data-thumb><svg><use href="#sunset"/></svg></div><div class="info"><p class="name" data-name>Better Together</p><p class="meta" id="outMeta">MP3 • 320 kbps</p></div><a class="main dl" id="dl" role="link" aria-disabled="true"><svg width="32" height="34" viewBox="0 0 32 34" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 2v21m-8-8 8 8 8-8M2 31h28"/></svg><span id="dlText">Download MP3</span></a></section>
+
+<ul class="feats">
+<li><svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15 1 3.500 13.500H11L8 23l12.500-13H13.500L17 1Z"/></svg><span>Fast<br>Conversion</span></li>
+<li><svg width="42" height="46" viewBox="0 0 42 46" aria-hidden="true"><path d="m21 2 17 6v14q0 15-17 22Q4 37 4 22V8Z" fill="currentColor"/><path d="m14 22 5 5 9-9" fill="none" stroke="#fff" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></svg>High Quality</li>
+<li><svg width="42" height="46" viewBox="0 0 42 46" aria-hidden="true"><path d="M12 20v-6a9 9 0 0 1 18 0v6" fill="none" stroke="currentColor" stroke-width="4"/><rect x="6" y="18" width="30" height="25" rx="6" fill="currentColor"/><circle cx="21" cy="28" r="3" fill="#fff"/><path d="M21 29v6" stroke="#fff" stroke-width="2.500" stroke-linecap="round"/></svg>Safe &amp; Secure</li>
+<li><svg width="44" height="46" viewBox="0 0 44 46" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" aria-hidden="true"><circle cx="22" cy="23" r="19"/><path d="M13 27q9 11 18 0"/><path d="M15.500 18v.1M28.500 18v.1" stroke-width="5"/></svg>Easy to Use</li>
+</ul>
+<div class="tag">MADE FOR THE MOMENTS WORTH REPLAYING.</div>
+</main>
+
+<dialog id="how"><h2>How it works</h2><p>1. Choose a video you own or have permission to use.<br>2. Pick MP3 or MP4, and the quality.<br>3. Set the title and cover image.<br>4. Press Generate, then Download.</p><p>Conversion runs on your own device, so long videos and MP4 take longer. Keep this page open until it finishes. The first conversion also downloads the converter, about 32 MB.</p><button class="main" data-close>Close</button></dialog>
+<dialog id="privacy"><h2>Privacy</h2><p>Your videos, images and converted files stay on your device. They are not uploaded to us.</p><p>This site loads its font from Google Fonts and its converter from jsDelivr, and is hosted on GitHub Pages. Those services receive normal connection details such as your IP address. Your dark mode choice is saved in your browser.</p><button class="main" data-close>Close</button></dialog>
+<dialog id="terms"><h2>Terms</h2><p>Only convert files that you own or have permission to use. You are responsible for how you use the converted files. This free tool is provided as it is, without a guarantee.</p><p>Conversion uses <a href="https://ffmpeg.org/" rel="noopener">FFmpeg</a> through <a href="https://github.com/ffmpegwasm/ffmpeg.wasm" rel="noopener">ffmpeg.wasm</a>, under their open-source licences.</p><button class="main" data-close>Close</button></dialog>
+
+<script>
+(() => {
+const $ = id => document.getElementById(id), all = s => [...document.querySelectorAll(s)];
+const CORE = 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd/ffmpeg-core';
+const QUALITY = { mp3: ['128 kbps','192 kbps','256 kbps','320 kbps'], mp4: ['480p','720p','1080p'] };
+let file = null, cover = null, format = 'mp3', quality = '320 kbps', worker = null, video = null, outURL = null, coverURL = null, ownCover = false, pickId = 0;
+
+// Theme, menu and pop-ups
+const setTheme = t => document.documentElement.dataset.theme = t;
+try { setTheme(localStorage.getItem('theme') || 'light'); } catch { setTheme('light'); }
+$('theme').onclick = () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; setTheme(t); try { localStorage.setItem('theme', t); } catch {} };
+const menu = open => { $('menu').hidden = !open; $('menuBtn').setAttribute('aria-expanded', open); };
+$('menuBtn').onclick = e => { e.stopPropagation(); menu($('menu').hidden); };
+document.addEventListener('click', () => menu(false));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') menu(false); });
+all('[data-dialog]').forEach(b => b.onclick = () => $(b.dataset.dialog).showModal());
+all('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
+
+// Small helpers
+const say = (text, err) => { $('status').hidden = !text; $('status').textContent = text || ''; $('status').classList.toggle('err', !!err); };
+const time = s => { s = Math.round(s); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s % 60).padStart(2, '0'); };
+const size = b => b > 1e6 ? (b / 1e6).toFixed(1) + ' MB' : Math.ceil(b / 1e3) + ' KB';
+const names = t => all('[data-name]').forEach(n => n.textContent = t);
+
+function clearResult() {
+  if (outURL) URL.revokeObjectURL(outURL);
+  outURL = null;
+  $('dl').removeAttribute('href'); $('dl').setAttribute('aria-disabled', 'true');
+  $('dlText').textContent = 'Download ' + format.toUpperCase();
+  $('outMeta').textContent = format.toUpperCase() + ' • ' + quality;
+}
+function drawPills() {
+  $('pills').replaceChildren(...QUALITY[format].map(q => {
+    const b = document.createElement('button');
+    b.className = 'pill'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', q === quality);
+    b.append(q); b.insertAdjacentHTML('beforeend', '<svg class="tick" width="32" height="32"><use href="#tick"/></svg>');
+    b.onclick = () => { if (worker) return; quality = q; drawPills(); clearResult(); };
+    return b;
+  }));
+}
+all('.tab').forEach(t => t.onclick = () => {
+  if (worker) return;
+  format = t.dataset.format; quality = format === 'mp3' ? '320 kbps' : '720p';
+  all('.tab').forEach(x => x.setAttribute('aria-checked', x === t));
+  $('qTitle').textContent = format === 'mp3' ? 'Audio Quality' : 'Video Quality';
+  drawPills(); clearResult();
+});
+
+// Cover image
+function setCover(source, w, h) {
+  const c = document.createElement('canvas'), k = Math.min(1, 1280 / Math.max(w, h));
+  c.width = Math.max(2, Math.round(w * k)); c.height = Math.max(2, Math.round(h * k));
+  const x = c.getContext('2d');
+  if (source) { x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(source, 0, 0, c.width, c.height); }
+  else { const g = x.createLinearGradient(0, 0, c.width, c.height); g.addColorStop(0, '#8a63f5'); g.addColorStop(1, '#14182f'); x.fillStyle = g; x.fillRect(0, 0, c.width, c.height); x.fillStyle = '#fff'; x.beginPath(); x.moveTo(c.width * .43, c.height * .33); x.lineTo(c.width * .62, c.height * .5); x.lineTo(c.width * .43, c.height * .67); x.fill(); }
+  const id = pickId;
+  return new Promise(done => c.toBlob(b => {
+    if (id === pickId) {
+      cover = b; if (coverURL) URL.revokeObjectURL(coverURL); coverURL = URL.createObjectURL(b);
+      all('[data-thumb]').forEach(t => { const i = new Image(); i.alt = 'Cover image'; i.src = coverURL; t.replaceChildren(i); });
+      clearResult();
+    }
+    done();
+  }, 'image/jpeg', .9));
+}
+$('coverBtn').onclick = () => $('coverFile').click();
+$('coverFile').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f || worker) return;
+  try { const img = await createImageBitmap(f); ownCover = true; await setCover(img, img.width, img.height); say(''); }
+  catch { say('That image could not be opened. Try a JPG or PNG.', true); }
+};
+$('frame').oninput = () => { if (video && !worker) { ownCover = false; video.currentTime = video.duration * $('frame').value / 100; } };
+
+// Choosing a file
+function choose(f) {
+  if (!f || worker) return;
+  if (f.size > 1e9) return say('This file is over 1 GB, which is too large to convert in a browser.', true);
+  const id = ++pickId;
+  file = f; cover = null; ownCover = false;
+  if (video) { URL.revokeObjectURL(video.src); video.removeAttribute('src'); video = null; }
+  const name = f.name.replace(/\.[^.]+$/, '');
+  $('pickText').textContent = f.name; $('title').value = name; names(name);
+  $('srcMeta').textContent = size(f.size); $('details').hidden = false; $('frame').value = 10;
+  $('frame').hidden = $('frameBox').hidden = true;
+  clearResult();
+  say(f.size > 3e8 ? 'This is a large file. It may be slow, or too much for a phone.' : '');
+  const v = document.createElement('video');
+  v.muted = true; v.playsInline = true; v.preload = 'auto';
+  v.onloadedmetadata = () => {
+    if (id !== pickId) return;
+    if (isFinite(v.duration)) $('srcMeta').textContent = time(v.duration) + ' • ' + size(f.size);
+    if (v.videoWidth && isFinite(v.duration)) { video = v; $('frame').hidden = $('frameBox').hidden = false; v.currentTime = v.duration * .1; }
+    else setCover(null, 1280, 720);
+  };
+  v.onseeked = () => { if (id === pickId && !ownCover && !worker) setCover(v, v.videoWidth, v.videoHeight); };
+  v.onerror = () => { if (id === pickId) setCover(null, 1280, 720); };
+  v.src = URL.createObjectURL(f);
+}
+$('pick').onclick = () => { if (!worker) $('file').click(); };
+$('file').onchange = e => { choose(e.target.files[0]); e.target.value = ''; };
+$('title').oninput = () => { names($('title').value || 'Untitled'); clearResult(); };
+$('artist').oninput = clearResult;
+document.addEventListener('dragover', e => { e.preventDefault(); $('drop').classList.add('over'); });
+document.addEventListener('dragleave', e => { if (!e.relatedTarget) $('drop').classList.remove('over'); });
+document.addEventListener('drop', e => { e.preventDefault(); $('drop').classList.remove('over'); choose(e.dataTransfer.files[0]); });
+
+// Converter: runs in a background worker on the visitor's device
+const workerCode = `onmessage = async ({ data: d }) => {
+  let log = [];
+  try {
+    importScripts(d.core + '.js');
+    const ff = await createFFmpegCore({ mainScriptUrlOrBlob: d.core + '.js#' + btoa(JSON.stringify({ wasmURL: d.core + '.wasm', workerURL: '' })) });
+    ff.setLogger(l => { log.push(l.message); if (log.length > 60) log.shift(); });
+    ff.setProgress(p => postMessage({ progress: p.progress }));
+    postMessage({ ready: true });
+    ff.FS.writeFile('input', new Uint8Array(await d.file.arrayBuffer()));
+    if (d.cover) ff.FS.writeFile('cover.jpg', new Uint8Array(await d.cover.arrayBuffer()));
+    ff.setTimeout(-1);
+    ff.exec(...d.args);
+    if (ff.ret !== 0) throw new Error('ffmpeg');
+    const out = ff.FS.readFile(d.out);
+    postMessage({ out }, [out.buffer]);
+  } catch (e) { postMessage({ error: String(e && e.message || e), log: log.join('\\n') }); }
+};`;
+function busy(on) {
+  $('prog').hidden = !on; $('go').disabled = on; $('pick').disabled = on;
+  ['title', 'artist', 'frame', 'coverBtn'].forEach(i => $(i).disabled = on);
+}
+function stop() { if (worker) worker.terminate(); worker = null; busy(false); }
+$('cancel').onclick = () => { stop(); say('Conversion cancelled.'); };
+window.addEventListener('beforeunload', e => { if (worker) e.preventDefault(); });
+
+$('go').onclick = async () => {
+  if (!file) return $('file').click();
+  if (worker) return;
+  clearResult();
+  const title = $('title').value.trim() || 'Untitled', artist = $('artist').value.trim(), out = 'out.' + format;
+  const tags = ['-metadata', 'title=' + title, '-metadata', 'artist=' + artist];
+  const withCover = format === 'mp3' && cover;
+  const args = format === 'mp3'
+    ? ['-i', 'input', ...(withCover ? ['-i', 'cover.jpg'] : []), '-map', '0:a:0', ...(withCover ? ['-map', '1:v:0', '-c:v', 'copy', '-disposition:v:0', 'attached_pic', '-metadata:s:v', 'title=Album cover', '-metadata:s:v', 'comment=Cover (front)'] : []), '-c:a', 'libmp3lame', '-b:a', quality.split(' ')[0] + 'k', '-id3v2_version', '3', ...tags, out]
+    : ['-i', 'input', '-map', '0:v:0', '-map', '0:a:0?', '-vf', "scale=-2:'trunc(min(" + parseInt(quality) + ",ih)/2)*2'", '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '23', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', ...tags, out];
+  const url = URL.createObjectURL(new Blob([workerCode], { type: 'text/javascript' }));
+  let best = 0;
+  worker = new Worker(url); busy(true); $('bar').removeAttribute('value');
+  say('Getting the converter ready. The first time takes longer...');
+  const fail = (m, log) => {
+    console.error(m, log || ''); stop();
+    say(/does not contain any stream|matches no streams/i.test(log || '') ? (format === 'mp3' ? 'This file has no sound to convert.' : 'This file has no video. Choose MP3 instead.')
+      : /importScripts|fetch|network|load/i.test(m) ? 'The converter could not be loaded. Check your internet and try again.'
+      : 'This file could not be converted. Try a shorter or different file.', true);
+  };
+  worker.onerror = e => fail(e.message || 'worker');
+  worker.onmessage = ({ data: d }) => {
+    if (d.ready) say('Converting... keep this page open.');
+    if (d.progress > 0 && d.progress <= 1) { best = Math.max(best, d.progress * 100); $('bar').value = best; }
+    if (d.error) fail(d.error, d.log);
+    if (d.out) {
+      stop(); URL.revokeObjectURL(url);
+      const blob = new Blob([d.out], { type: format === 'mp3' ? 'audio/mpeg' : 'video/mp4' });
+      outURL = URL.createObjectURL(blob);
+      $('dl').href = outURL; $('dl').download = title.replace(/[\\/:*?"<>|]/g, '_') + '.' + format;
+      $('dl').setAttribute('aria-disabled', 'false');
+      $('outMeta').textContent = format.toUpperCase() + ' • ' + quality + ' • ' + size(blob.size);
+      say('Ready! Press Download ' + format.toUpperCase() + '.');
+    }
+  };
+  worker.postMessage({ core: CORE, file, cover: withCover ? cover : null, args, out });
+};
+drawPills();
+})();
+</script>
+</body>
+</html>

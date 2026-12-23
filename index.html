@@ -111,6 +111,11 @@ h1{font-size:clamp(38px,11.6vw,72px);line-height:1.02;letter-spacing:-1.2px}.swo
 .status{font-size:16px}
 .feats{margin-top:30px}.feats li{font-size:13px;line-height:16px;padding:0 5px;min-height:70px}.feats svg{height:30px;width:auto}
 .tag{font-size:10.5px;letter-spacing:1.5px;gap:12px;margin:26px 0 0}}
+.go{width:190px;height:60px;font-size:21px}
+.tab,.tab[aria-checked=true]{width:280px;height:60px;font-size:23px;border-radius:20px}
+.quality{padding:16px 20px}.qhead{font-size:21px}.pill{height:52px;font-size:20px;border-radius:18px}
+.howto{margin-top:34px;text-align:center;color:var(--soft);font-size:17px;line-height:1.7}
+@media(max-width:800px){.go{width:108px;height:44px;font-size:15px}.tab,.tab[aria-checked=true]{width:auto;height:46px;font-size:16px}.quality{padding:12px}.qhead{font-size:15px}.pill{height:40px;font-size:14px;border-radius:13px}.howto{font-size:14px}}
 </style>
 </head>
 <body>
@@ -149,7 +154,7 @@ h1{font-size:clamp(38px,11.6vw,72px);line-height:1.02;letter-spacing:-1.2px}.swo
 <div id="work" aria-live="polite"><p class="status" id="status" hidden></p></div>
 <div class="prog" id="prog" hidden><progress id="bar" max="100" value="0" aria-label="Conversion progress"></progress><button id="cancel">Cancel</button></div>
 
-<section class="card preview" aria-label="Your video"><div class="thumb t1" data-thumb><svg><use href="#sunset"/></svg></div><div class="info"><p class="name" data-name>Better Together</p><p class="meta" id="srcMeta">Sample • 3:24</p></div></section>
+<section hidden class="card preview" aria-label="Your video"><div class="thumb t1" data-thumb></div><div class="info"><p class="name" data-name></p><p class="meta" id="srcMeta"></p></div></section>
 
 <section class="card details" id="details" hidden>
 <label>Title<input id="title" maxlength="150"></label><label>Artist<input id="artist" maxlength="150" placeholder="Optional"></label>
@@ -163,7 +168,7 @@ h1{font-size:clamp(38px,11.6vw,72px);line-height:1.02;letter-spacing:-1.2px}.swo
 
 <section class="quality"><div class="qhead"><span id="qTitle">Audio Quality</span><svg width="40" height="28" viewBox="0 0 40 28" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" aria-hidden="true"><path d="M2 11v6M11 5v18M20 9v10M29 2v24M38 8v12"/></svg></div><div class="pills" id="pills" role="radiogroup" aria-labelledby="qTitle"></div></section>
 
-<section class="card result" aria-label="Download"><div class="thumb t2" data-thumb><svg><use href="#sunset"/></svg></div><div class="info"><p class="name" data-name>Better Together</p><p class="meta" id="outMeta">MP3 • 320 kbps</p></div><a class="main dl" id="dl" role="link" aria-disabled="true"><svg width="32" height="34" viewBox="0 0 32 34" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 2v21m-8-8 8 8 8-8M2 31h28"/></svg><span id="dlText">Download MP3</span></a></section>
+<section hidden class="card result" aria-label="Download"><div class="thumb t2" data-thumb></div><div class="info"><p class="name" data-name></p><p class="meta" id="outMeta">MP3 • 320 kbps</p></div><a class="main dl" id="dl" role="link" aria-disabled="true"><svg width="32" height="34" viewBox="0 0 32 34" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 2v21m-8-8 8 8 8-8M2 31h28"/></svg><span id="dlText">Download MP3</span></a></section>
 
 <ul class="feats">
 <li><svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15 1 3.500 13.500H11L8 23l12.500-13H13.500L17 1Z"/></svg><span>Fast<br>Conversion</span></li>
@@ -171,6 +176,7 @@ h1{font-size:clamp(38px,11.6vw,72px);line-height:1.02;letter-spacing:-1.2px}.swo
 <li><svg width="42" height="46" viewBox="0 0 42 46" aria-hidden="true"><path d="M12 20v-6a9 9 0 0 1 18 0v6" fill="none" stroke="currentColor" stroke-width="4"/><rect x="6" y="18" width="30" height="25" rx="6" fill="currentColor"/><circle cx="21" cy="28" r="3" fill="#fff"/><path d="M21 29v6" stroke="#fff" stroke-width="2.500" stroke-linecap="round"/></svg>Safe &amp; Secure</li>
 <li><svg width="44" height="46" viewBox="0 0 44 46" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" aria-hidden="true"><circle cx="22" cy="23" r="19"/><path d="M13 27q9 11 18 0"/><path d="M15.500 18v.1M28.500 18v.1" stroke-width="5"/></svg>Easy to Use</li>
 </ul>
+<div class="howto">1. Tap "Choose your video" and select a video from your device.<br>2. Pick MP3 or MP4 and the quality, then tap Generate.<br>3. When it says Ready, tap Download to save the file.</div>
 <div class="tag">MADE FOR THE MOMENTS WORTH REPLAYING.</div>
 </main>
 
@@ -264,6 +270,8 @@ function choose(f) {
   $('srcMeta').textContent = size(f.size); $('details').hidden = false; $('frame').value = 10;
   $('frame').hidden = $('frameBox').hidden = true;
   clearResult();
+  all('.preview, .result').forEach(x => x.hidden = false);
+  all('[data-thumb]').forEach(t => t.replaceChildren());
   say(f.size > 3e8 ? 'This is a large file. It may be slow, or too much for a phone.' : '');
   const v = document.createElement('video');
   v.muted = true; v.playsInline = true; v.preload = 'auto';

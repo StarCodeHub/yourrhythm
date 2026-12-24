@@ -289,7 +289,7 @@ $('pick').onclick = () => { if (!worker) $('file').click(); };
 $('file').onchange = e => { choose(e.target.files[0]); e.target.value = ''; };
 $('title').oninput = () => { names($('title').value || 'Untitled'); clearResult(); };
 $('artist').oninput = clearResult;
-document.addEventListener('dragover', e => { e.preventDefault(); $('drop').classList.add('over'); });
+  document.addEventListener('dragover', e => { e.preventDefault(); $('drop').classList.add('over'); });
 document.addEventListener('dragleave', e => { if (!e.relatedTarget) $('drop').classList.remove('over'); });
 document.addEventListener('drop', e => { e.preventDefault(); $('drop').classList.remove('over'); choose(e.dataTransfer.files[0]); });
 

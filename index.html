@@ -187,4 +187,177 @@ h1{font-size:clamp(38px,11.6vw,72px);line-height:1.02;letter-spacing:-1.2px}.swo
 <script>
 (() => {
 const $ = id => document.getElementById(id), all = s => [...document.querySelectorAll(s)];
-const CORE = 'https://cdn.jsdelivr.net/npm/@ffmpeg/
+const CORE = 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd/ffmpeg-core';
+const QUALITY = { mp3: ['128 kbps','192 kbps','256 kbps','320 kbps'], mp4: ['480p','720p','1080p'] };
+let file = null, cover = null, format = 'mp3', quality = '320 kbps', worker = null, video = null, outURL = null, coverURL = null, ownCover = false, pickId = 0;
+
+// Theme, menu and pop-ups
+const setTheme = t => document.documentElement.dataset.theme = t;
+try { setTheme(localStorage.getItem('theme') || 'light'); } catch { setTheme('light'); }
+$('theme').onclick = () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; setTheme(t); try { localStorage.setItem('theme', t); } catch {} };
+const menu = open => { $('menu').hidden = !open; $('menuBtn').setAttribute('aria-expanded', open); };
+$('menuBtn').onclick = e => { e.stopPropagation(); menu($('menu').hidden); };
+document.addEventListener('click', () => menu(false));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') menu(false); });
+all('[data-dialog]').forEach(b => b.onclick = () => $(b.dataset.dialog).showModal());
+all('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
+
+// Small helpers
+const say = (text, err) => { $('status').hidden = !text; $('status').textContent = text || ''; $('status').classList.toggle('err', !!err); };
+const time = s => { s = Math.round(s); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s % 60).padStart(2, '0'); };
+const size = b => b > 1e6 ? (b / 1e6).toFixed(1) + ' MB' : Math.ceil(b / 1e3) + ' KB';
+const names = t => all('[data-name]').forEach(n => n.textContent = t);
+
+function clearResult() {
+  if (outURL) URL.revokeObjectURL(outURL);
+  outURL = null;
+  $('dl').removeAttribute('href'); $('dl').setAttribute('aria-disabled', 'true');
+  $('dlText').textContent = 'Download ' + format.toUpperCase();
+  $('outMeta').textContent = format.toUpperCase() + ' • ' + quality;
+}
+function drawPills() {
+  $('pills').replaceChildren(...QUALITY[format].map(q => {
+    const b = document.createElement('button');
+    b.className = 'pill'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', q === quality);
+    b.append(q); b.insertAdjacentHTML('beforeend', '<svg class="tick" width="32" height="32"><use href="#tick"/></svg>');
+    b.onclick = () => { if (worker) return; quality = q; drawPills(); clearResult(); };
+    return b;
+  }));
+}
+all('.tab').forEach(t => t.onclick = () => {
+  if (worker) return;
+  format = t.dataset.format; quality = format === 'mp3' ? '320 kbps' : '720p';
+  all('.tab').forEach(x => x.setAttribute('aria-checked', x === t));
+  $('qTitle').textContent = format === 'mp3' ? 'Audio Quality' : 'Video Quality';
+  drawPills(); clearResult();
+});
+
+// Cover image
+function setCover(source, w, h) {
+  const c = document.createElement('canvas'), k = Math.min(1, 1280 / Math.max(w, h));
+  c.width = Math.max(2, Math.round(w * k)); c.height = Math.max(2, Math.round(h * k));
+  const x = c.getContext('2d');
+  if (source) { x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(source, 0, 0, c.width, c.height); }
+  else { const g = x.createLinearGradient(0, 0, c.width, c.height); g.addColorStop(0, '#8a63f5'); g.addColorStop(1, '#14182f'); x.fillStyle = g; x.fillRect(0, 0, c.width, c.height); x.fillStyle = '#fff'; x.beginPath(); x.moveTo(c.width * .43, c.height * .33); x.lineTo(c.width * .62, c.height * .5); x.lineTo(c.width * .43, c.height * .67); x.fill(); }
+  const id = pickId;
+  return new Promise(done => c.toBlob(b => {
+    if (id === pickId) {
+      cover = b; if (coverURL) URL.revokeObjectURL(coverURL); coverURL = URL.createObjectURL(b);
+      all('[data-thumb]').forEach(t => { const i = new Image(); i.alt = 'Cover image'; i.src = coverURL; t.replaceChildren(i); });
+      clearResult();
+    }
+    done();
+  }, 'image/jpeg', .9));
+}
+$('coverBtn').onclick = () => $('coverFile').click();
+$('coverFile').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f || worker) return;
+  try { const img = await createImageBitmap(f); ownCover = true; await setCover(img, img.width, img.height); say(''); }
+  catch { say('That image could not be opened. Try a JPG or PNG.', true); }
+};
+$('frame').oninput = () => { if (video && !worker) { ownCover = false; video.currentTime = video.duration * $('frame').value / 100; } };
+
+// Choosing a file
+function choose(f) {
+  if (!f || worker) return;
+  if (f.size > 1e9) return say('This file is over 1 GB, which is too large to convert in a browser.', true);
+  const id = ++pickId;
+  file = f; cover = null; ownCover = false;
+  if (video) { URL.revokeObjectURL(video.src); video.removeAttribute('src'); video = null; }
+  const name = f.name.replace(/\.[^.]+$/, '');
+  $('pickText').textContent = f.name; $('title').value = name; names(name);
+  $('srcMeta').textContent = size(f.size); $('details').hidden = false; $('frame').value = 10;
+  $('frame').hidden = $('frameBox').hidden = true;
+  clearResult();
+  all('.preview, .result').forEach(x => x.hidden = false);
+  all('[data-thumb]').forEach(t => t.replaceChildren());
+  say(f.size > 3e8 ? 'This is a large file. It may be slow, or too much for a phone.' : '');
+  const v = document.createElement('video');
+  v.muted = true; v.playsInline = true; v.preload = 'auto';
+  v.onloadedmetadata = () => {
+    if (id !== pickId) return;
+    if (isFinite(v.duration)) $('srcMeta').textContent = time(v.duration) + ' • ' + size(f.size);
+    if (v.videoWidth && isFinite(v.duration)) { video = v; $('frame').hidden = $('frameBox').hidden = false; v.currentTime = v.duration * .1; }
+    else setCover(null, 1280, 720);
+  };
+  v.onseeked = () => { if (id === pickId && !ownCover && !worker) setCover(v, v.videoWidth, v.videoHeight); };
+  v.onerror = () => { if (id === pickId) setCover(null, 1280, 720); };
+  v.src = URL.createObjectURL(f);
+}
+$('pick').onclick = () => { if (!worker) $('file').click(); };
+$('file').onchange = e => { choose(e.target.files[0]); e.target.value = ''; };
+$('title').oninput = () => { names($('title').value || 'Untitled'); clearResult(); };
+$('artist').oninput = clearResult;
+document.addEventListener('dragover', e => { e.preventDefault(); $('drop').classList.add('over'); });
+document.addEventListener('dragleave', e => { if (!e.relatedTarget) $('drop').classList.remove('over'); });
+document.addEventListener('drop', e => { e.preventDefault(); $('drop').classList.remove('over'); choose(e.dataTransfer.files[0]); });
+
+// Converter: runs in a background worker on the visitor's device
+const workerCode = `onmessage = async ({ data: d }) => {
+  let log = [];
+  try {
+    importScripts(d.core + '.js');
+    const ff = await createFFmpegCore({ mainScriptUrlOrBlob: d.core + '.js#' + btoa(JSON.stringify({ wasmURL: d.core + '.wasm', workerURL: '' })) });
+    ff.setLogger(l => { log.push(l.message); if (log.length > 60) log.shift(); });
+    ff.setProgress(p => postMessage({ progress: p.progress }));
+    postMessage({ ready: true });
+    ff.FS.writeFile('input', new Uint8Array(await d.file.arrayBuffer()));
+    if (d.cover) ff.FS.writeFile('cover.jpg', new Uint8Array(await d.cover.arrayBuffer()));
+    ff.setTimeout(-1);
+    ff.exec(...d.args);
+    if (ff.ret !== 0) throw new Error('ffmpeg');
+    const out = ff.FS.readFile(d.out);
+    postMessage({ out }, [out.buffer]);
+  } catch (e) { postMessage({ error: String(e && e.message || e), log: log.join('\\n') }); }
+};`;
+function busy(on) {
+  $('prog').hidden = !on; $('go').disabled = on; $('pick').disabled = on;
+  ['title', 'artist', 'frame', 'coverBtn'].forEach(i => $(i).disabled = on);
+}
+function stop() { if (worker) worker.terminate(); worker = null; busy(false); }
+$('cancel').onclick = () => { stop(); say('Conversion cancelled.'); };
+window.addEventListener('beforeunload', e => { if (worker) e.preventDefault(); });
+
+$('go').onclick = async () => {
+  if (!file) return $('file').click();
+  if (worker) return;
+  clearResult();
+  const title = $('title').value.trim() || 'Untitled', artist = $('artist').value.trim(), out = 'out.' + format;
+  const tags = ['-metadata', 'title=' + title, '-metadata', 'artist=' + artist];
+  const withCover = format === 'mp3' && cover;
+  const args = format === 'mp3'
+    ? ['-i', 'input', ...(withCover ? ['-i', 'cover.jpg'] : []), '-map', '0:a:0', ...(withCover ? ['-map', '1:v:0', '-c:v', 'copy', '-disposition:v:0', 'attached_pic', '-metadata:s:v', 'title=Album cover', '-metadata:s:v', 'comment=Cover (front)'] : []), '-c:a', 'libmp3lame', '-b:a', quality.split(' ')[0] + 'k', '-id3v2_version', '3', ...tags, out]
+    : ['-i', 'input', '-map', '0:v:0', '-map', '0:a:0?', '-vf', "scale=-2:'trunc(min(" + parseInt(quality) + ",ih)/2)*2'", '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '23', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', ...tags, out];
+  const url = URL.createObjectURL(new Blob([workerCode], { type: 'text/javascript' }));
+  let best = 0;
+  worker = new Worker(url); busy(true); $('bar').removeAttribute('value');
+  say('Getting the converter ready. The first time takes longer...');
+  const fail = (m, log) => {
+    console.error(m, log || ''); stop();
+    say(/does not contain any stream|matches no streams/i.test(log || '') ? (format === 'mp3' ? 'This file has no sound to convert.' : 'This file has no video. Choose MP3 instead.')
+      : /importScripts|fetch|network|load/i.test(m) ? 'The converter could not be loaded. Check your internet and try again.'
+      : 'This file could not be converted. Try a shorter or different file.', true);
+  };
+  worker.onerror = e => fail(e.message || 'worker');
+  worker.onmessage = ({ data: d }) => {
+    if (d.ready) say('Converting... keep this page open.');
+    if (d.progress > 0 && d.progress <= 1) { best = Math.max(best, d.progress * 100); $('bar').value = best; }
+    if (d.error) fail(d.error, d.log);
+    if (d.out) {
+      stop(); URL.revokeObjectURL(url);
+      const blob = new Blob([d.out], { type: format === 'mp3' ? 'audio/mpeg' : 'video/mp4' });
+      outURL = URL.createObjectURL(blob);
+      $('dl').href = outURL; $('dl').download = title.replace(/[\\/:*?"<>|]/g, '_') + '.' + format;
+      $('dl').setAttribute('aria-disabled', 'false');
+      $('outMeta').textContent = format.toUpperCase() + ' • ' + quality + ' • ' + size(blob.size);
+      say('Ready! Press Download ' + format.toUpperCase() + '.');
+    }
+  };
+  worker.postMessage({ core: CORE, file, cover: withCover ? cover : null, args, out });
+};
+drawPills();
+})();
+</script>
+</body>
+</html>
